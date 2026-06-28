@@ -25,7 +25,7 @@ def test_mock_review_generates_specific_issues_with_file_line_and_severity():
     )
     rules = [RuleChunk(source="python.md", title="Python security", content="Avoid eval and hard-coded secrets.")]
 
-    issues = LLMClient(api_key=None).review_diff([diff_file], rules)
+    issues = LLMClient(api_key=None, mock_mode="true").review_diff([diff_file], rules)
 
     assert issues[0].filename == "app/main.py"
     assert issues[0].line_number == 1
@@ -37,7 +37,7 @@ def test_mock_review_generates_specific_issues_with_file_line_and_severity():
 
 def test_report_writer_includes_summary_and_issue_details():
     diff_file = DiffFile(filename="app/main.py", language="python", additions=1, deletions=0, hunks=[])
-    issues = LLMClient(api_key=None).review_diff(
+    issues = LLMClient(api_key=None, mock_mode="true").review_diff(
         [diff_file],
         [RuleChunk(source="python.md", title="Python", content="Avoid eval.")],
     )

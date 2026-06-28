@@ -113,6 +113,15 @@ class ReviewOrchestrator:
                 api_key=self.settings.llm_api_key,
                 base_url=self.settings.llm_base_url,
                 model=self.settings.llm_model,
+                provider=self.settings.llm_provider,
+                chat_path=self.settings.llm_chat_path,
+                auth_header=self.settings.llm_auth_header,
+                auth_scheme=self.settings.llm_auth_scheme,
+                extra_headers=self.settings.llm_extra_headers,
+                mock_mode=self.settings.llm_mock_mode,
+                require_api_key=self.settings.llm_require_api_key,
+                timeout_seconds=self.settings.llm_timeout_seconds,
+                temperature=self.settings.llm_temperature,
             )
             review_agent = CodeReviewAgent(llm_client)
             issues = review_agent.review(diff_files, rules)

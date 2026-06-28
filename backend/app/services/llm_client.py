@@ -13,14 +13,37 @@ class LLMClient:
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         model: Optional[str] = None,
+        provider: Optional[str] = None,
+        chat_path: Optional[str] = None,
+        auth_header: Optional[str] = None,
+        auth_scheme: Optional[str] = None,
+        extra_headers: Optional[str] = None,
+        mock_mode: Optional[str] = None,
+        require_api_key: Optional[bool] = None,
+        timeout_seconds: Optional[int] = None,
+        temperature: Optional[float] = None,
     ):
         self.api_key = api_key or os.getenv("LLM_API_KEY")
+        self.provider = provider or os.getenv("LLM_PROVIDER") or "openai_compatible"
         self.base_url = (base_url or os.getenv("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
         self.model = model or os.getenv("LLM_MODEL") or "gpt-4o-mini"
+        self.chat_path = _normalize_path(chat_path or os.getenv("LLM_CHAT_PATH") or "/chat/completions")
+        self.auth_header = auth_header or os.getenv("LLM_AUTH_HEADER") or "Authorization"
+        self.auth_scheme = auth_scheme if auth_scheme is not None else os.getenv("LLM_AUTH_SCHEME", "Bearer")
+        self.extra_headers = extra_headers if extra_headers is not None else os.getenv("LLM_EXTRA_HEADERS", "")
+        self.mock_mode_setting = mock_mode if mock_mode is not None else os.getenv("LLM_MOCK_MODE", "auto")
+        self.require_api_key = require_api_key if require_api_key is not None else _env_bool("LLM_REQUIRE_API_KEY", True)
+        self.timeout_seconds = timeout_seconds if timeout_seconds is not None else _env_int("LLM_TIMEOUT_SECONDS", 60)
+        self.temperature = temperature if temperature is not None else _env_float("LLM_TEMPERATURE", 0.2)
 
     @property
     def mock_mode(self) -> bool:
-        return not bool(self.api_key)
+        setting = str(self.mock_mode_setting).strip().lower()
+        if setting in {"1", "true", "yes", "on"}:
+            return True
+        if setting in {"0", "false", "no", "off"}:
+            return False
+        return self.require_api_key and not bool(self.api_key)
 
     def review_diff(self, diff_files: List[DiffFile], rules: List[RuleChunk]) -> List[ReviewIssueDraft]:
         if self.mock_mode:
@@ -65,12 +88,26 @@ class LLMClient:
     def _post_chat_completion(self, messages: List[dict]) -> str:
         import httpx
 
-        headers = {"Authorization": "Bearer %s" % self.api_key, "Content-Type": "application/json"}
-        payload = {"model": self.model, "messages": messages, "temperature": 0.2}
-        response = httpx.post("%s/chat/completions" % self.base_url, headers=headers, json=payload, timeout=60)
+        headers = self._build_headers()
+        payload = {"model": self.model, "messages": messages, "temperature": self.temperature}
+        response = httpx.post(self.endpoint_url, headers=headers, json=payload, timeout=self.timeout_seconds)
         response.raise_for_status()
         data = response.json()
         return data["choices"][0]["message"]["content"]
+
+    @property
+    def endpoint_url(self) -> str:
+        return "%s%s" % (self.base_url, self.chat_path)
+
+    def _build_headers(self) -> dict:
+        headers = {"Content-Type": "application/json"}
+        headers.update(_parse_extra_headers(self.extra_headers))
+        if self.api_key:
+            auth_value = self.api_key
+            if self.auth_scheme:
+                auth_value = "%s %s" % (self.auth_scheme.strip(), self.api_key)
+            headers[self.auth_header] = auth_value
+        return headers
 
     def _mock_review(self, diff_files: List[DiffFile], rules: List[RuleChunk]) -> List[ReviewIssueDraft]:
         issues: List[ReviewIssueDraft] = []
@@ -175,6 +212,50 @@ def _first_added_line(diff_file: DiffFile):
             if line.change_type == "added":
                 return line
     return None
+
+
+def _normalize_path(path: str) -> str:
+    path = path.strip() or "/chat/completions"
+    return path if path.startswith("/") else "/%s" % path
+
+
+def _parse_extra_headers(raw_headers: str) -> dict:
+    if not raw_headers:
+        return {}
+    try:
+        parsed = json.loads(raw_headers)
+    except json.JSONDecodeError:
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    return {str(key): str(value) for key, value in parsed.items()}
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "y", "on"}
+
+
+def _env_int(name: str, default: int) -> int:
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        return default
+
+
+def _env_float(name: str, default: float) -> float:
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    try:
+        return float(value)
+    except ValueError:
+        return default
 
 
 def _build_review_prompt(diff_files: List[DiffFile], rules: List[RuleChunk]) -> str:

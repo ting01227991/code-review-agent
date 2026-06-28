@@ -18,7 +18,8 @@ SAMPLE_DIFF = "\n".join(
 )
 
 
-def test_uploaded_diff_task_records_all_sse_steps_in_order():
+def test_uploaded_diff_task_records_all_sse_steps_in_order(monkeypatch):
+    monkeypatch.setenv("LLM_MOCK_MODE", "true")
     init_db()
     db = SessionLocal()
     try:

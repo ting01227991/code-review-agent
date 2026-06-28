@@ -23,6 +23,7 @@ code-review-agent/
 - 检索内置代码规范知识库。
 - OpenAI-compatible LLM Client。
 - 无 API Key 时自动使用 mock 审查模式。
+- 支持通过 `backend/.env` 配置 OpenAI-compatible 大模型 API，包括 OpenAI、DeepSeek、通义千问兼容接口、Moonshot、本地 Ollama 等。
 - 生成结构化问题列表和 Markdown 审查报告。
 - SQLite 保存 ReviewTask、ReviewIssue、ReviewLog。
 - SSE 输出 Agent 执行步骤：planning、fetching_diff、parsing_diff、retrieving_rules、reviewing_code、self_checking、generating_report、final。

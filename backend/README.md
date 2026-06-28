@@ -13,15 +13,86 @@ FastAPI 后端 MVP，支持上传本地 diff 文件、解析变更文件和行�
 
 ## 环境变量
 
+后端启动时会自动读取 `backend/.env`。可以先复制示例文件：
+
 ```bash
+copy .env.example .env
+```
+
+```bash
+LLM_PROVIDER=openai_compatible
 LLM_API_KEY=your_key
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_MODEL=gpt-4o-mini
+LLM_CHAT_PATH=/chat/completions
+LLM_AUTH_HEADER=Authorization
+LLM_AUTH_SCHEME=Bearer
+LLM_MOCK_MODE=auto
+LLM_REQUIRE_API_KEY=true
+LLM_TIMEOUT_SECONDS=60
+LLM_TEMPERATURE=0.2
 GITHUB_TOKEN=your_github_token
 GITLAB_TOKEN=your_gitlab_token
 ```
 
-如果不配置 `LLM_API_KEY`，系统自动进入 mock 模式，仍可通过上传 diff 完成完整演示。
+如果 `LLM_MOCK_MODE=auto` 且不配置 `LLM_API_KEY`，系统自动进入 mock 模式，仍可通过上传 diff 完成完整演示。
+
+## 常见大模型配置示例
+
+OpenAI：
+
+```bash
+LLM_PROVIDER=openai
+LLM_API_KEY=sk-...
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4o-mini
+```
+
+DeepSeek：
+
+```bash
+LLM_PROVIDER=deepseek
+LLM_API_KEY=sk-...
+LLM_BASE_URL=https://api.deepseek.com/v1
+LLM_MODEL=deepseek-chat
+```
+
+通义千问 OpenAI-compatible：
+
+```bash
+LLM_PROVIDER=qwen
+LLM_API_KEY=sk-...
+LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+LLM_MODEL=qwen-plus
+```
+
+Moonshot：
+
+```bash
+LLM_PROVIDER=moonshot
+LLM_API_KEY=sk-...
+LLM_BASE_URL=https://api.moonshot.cn/v1
+LLM_MODEL=moonshot-v1-8k
+```
+
+本地 Ollama OpenAI-compatible：
+
+```bash
+LLM_PROVIDER=ollama
+LLM_MOCK_MODE=false
+LLM_REQUIRE_API_KEY=false
+LLM_API_KEY=
+LLM_BASE_URL=http://127.0.0.1:11434/v1
+LLM_MODEL=qwen2.5-coder
+LLM_AUTH_SCHEME=
+```
+
+如果某个服务使用非标准鉴权头，可改：
+
+```bash
+LLM_AUTH_HEADER=X-API-Key
+LLM_AUTH_SCHEME=
+```
 
 ## 安装与启动
 

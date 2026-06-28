@@ -1,39 +1,10 @@
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.venv/
-venv/
-env/
-*.db
-*.sqlite
-*.sqlite3
-
-# Environment
 .env
-.env.local
-.env.*.local
-
-# Node / Frontend
-node_modules/
-dist/
-build/
-.vite/
-
-# IDE
-.vscode/
-.idea/
-
-# Logs
-*.log
-logs/
-
-# Storage / Uploads
-backend/app/storage/
-backend/storage/
-uploads/
-
-# OS
-.DS_Store
-Thumbs.db
+backend/.env
+backend/storage/*.db
+backend/storage/**/*.db
+backend/.pytest_cache/
+backend/**/__pycache__/
+backend/**/*.pyc
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.database import init_db
+from app.routers.llm import router as llm_router
 from app.routers.review import router as review_router
 
 
@@ -19,6 +20,7 @@ app.add_middleware(
 )
 
 app.include_router(review_router)
+app.include_router(llm_router)
 
 
 @app.on_event("startup")

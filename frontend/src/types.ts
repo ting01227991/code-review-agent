@@ -50,3 +50,17 @@ export interface StreamEventPayload {
   message: string;
   created_at: string;
 }
+
+export type LlmMode = "mock" | "api";
+export type LlmConnectionStatus = "mock" | "not_tested" | "connected" | "error";
+
+export interface LlmStatus {
+  mode: LlmMode;
+  connection_status: LlmConnectionStatus;
+  provider: string;
+  model: string;
+  base_url: string;
+  endpoint_url: string;
+  api_key_configured: boolean;
+  probe_message: string;
+}

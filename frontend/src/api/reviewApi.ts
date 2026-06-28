@@ -1,4 +1,5 @@
 import type {
+  LlmStatus,
   ReviewTaskAccepted,
   ReviewTaskDetail,
   ReviewTaskSummary,
@@ -52,6 +53,11 @@ export async function fetchTasks(): Promise<ReviewTaskSummary[]> {
 export async function fetchTaskDetail(taskId: string): Promise<ReviewTaskDetail> {
   const response = await fetch(`${getApiBaseUrl()}/api/review/tasks/${taskId}`);
   return parseJsonResponse<ReviewTaskDetail>(response);
+}
+
+export async function fetchLlmStatus(probe = false): Promise<LlmStatus> {
+  const response = await fetch(`${getApiBaseUrl()}/api/llm/status?probe=${probe ? "true" : "false"}`);
+  return parseJsonResponse<LlmStatus>(response);
 }
 
 export function openReviewStream(

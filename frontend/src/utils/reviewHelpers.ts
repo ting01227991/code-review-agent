@@ -33,6 +33,19 @@ export function summarizeTaskStatus(status: TaskStatus): string {
   return statusLabels[status] ?? "未知状态";
 }
 
+export function getLlmStatusLabel(mode: string, connectionStatus: string): string {
+  if (mode === "mock") {
+    return "Mock 模式";
+  }
+  if (connectionStatus === "connected") {
+    return "API 调用成功";
+  }
+  if (connectionStatus === "error") {
+    return "API 调用失败";
+  }
+  return "API 已配置";
+}
+
 export function normalizeSeverity(severity: string | undefined | null): Severity {
   if (severity === "High" || severity === "Medium" || severity === "Low") {
     return severity;

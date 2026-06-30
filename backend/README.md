@@ -9,6 +9,8 @@ FastAPI 后端 MVP，支持上传本地 diff 文件、解析变更文件和行�
 - `GET /api/review/stream/{task_id}`：以 SSE 形式输出任务步骤日志。
 - `GET /api/review/tasks`：查询历史任务。
 - `GET /api/review/tasks/{task_id}`：查询任务详情、问题列表和 Markdown 报告。
+- `GET /api/llm/status`：查看当前大模型是 mock 模式还是 API 模式。
+- `GET /api/llm/status?probe=true`：真实调用一次大模型 API，测试连接是否成功。
 - `GET /health`：健康检查。
 
 ## 环境变量
@@ -92,6 +94,22 @@ LLM_AUTH_SCHEME=
 ```bash
 LLM_AUTH_HEADER=X-API-Key
 LLM_AUTH_SCHEME=
+```
+
+## 大模型状态展示
+
+前端顶部会显示当前大模型状态：
+
+- `Mock 模式`：未调用真实 API，使用本地模拟审查结果。
+- `API 已配置`：检测到真实 API 配置，但尚未执行连接测试。
+- `API 调用成功`：点击“测试连接”后，后端成功调用大模型 API。
+- `API 调用失败`：点击“测试连接”后，后端调用失败，页面会显示失败原因。
+
+也可以直接访问：
+
+```text
+http://127.0.0.1:8010/api/llm/status
+http://127.0.0.1:8010/api/llm/status?probe=true
 ```
 
 ## 安装与启动

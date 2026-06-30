@@ -2,15 +2,17 @@ import { AlertCircle, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   createReviewFromUrl,
+  fetchLlmStatus,
   fetchTaskDetail,
   fetchTasks,
   openReviewStream,
   uploadDiff,
 } from "./api/reviewApi";
+import { LlmStatusCard } from "./components/LlmStatusCard";
 import { HomePage } from "./pages/HomePage";
 import { ReviewProgressPage } from "./pages/ReviewProgressPage";
 import { ReviewResultPage } from "./pages/ReviewResultPage";
-import type { ReviewLog, ReviewTaskDetail, ReviewTaskSummary, StreamEventPayload } from "./types";
+import type { LlmStatus, ReviewLog, ReviewTaskDetail, ReviewTaskSummary, StreamEventPayload } from "./types";
 
 function App() {
   const [tasks, setTasks] = useState<ReviewTaskSummary[]>([]);
@@ -18,6 +20,8 @@ function App() {
   const [activeTask, setActiveTask] = useState<ReviewTaskDetail | null>(null);
   const [streamLogs, setStreamLogs] = useState<ReviewLog[]>([]);
   const [streamState, setStreamState] = useState("未连接");
+  const [llmStatus, setLlmStatus] = useState<LlmStatus | null>(null);
+  const [llmStatusLoading, setLlmStatusLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
@@ -39,6 +43,18 @@ function App() {
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "任务详情加载失败");
       return null;
+    }
+  }, []);
+
+  const loadLlmStatus = useCallback(async (probe = false) => {
+    setLlmStatusLoading(true);
+    try {
+      const data = await fetchLlmStatus(probe);
+      setLlmStatus(data);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "大模型状态读取失败");
+    } finally {
+      setLlmStatusLoading(false);
     }
   }, []);
 
@@ -115,8 +131,9 @@ function App() {
 
   useEffect(() => {
     void loadTasks();
+    void loadLlmStatus(false);
     return closeStream;
-  }, [closeStream, loadTasks]);
+  }, [closeStream, loadLlmStatus, loadTasks]);
 
   return (
     <main className="app-shell">
@@ -126,6 +143,12 @@ function App() {
           <strong>CodeReview Agent</strong>
           <span>智能代码审查助手</span>
         </div>
+        <LlmStatusCard
+          status={llmStatus}
+          loading={llmStatusLoading}
+          onRefresh={() => void loadLlmStatus(false)}
+          onProbe={() => void loadLlmStatus(true)}
+        />
         <button className="icon-button topbar-action" type="button" onClick={() => void loadTasks()} title="刷新任务">
           <RefreshCw size={18} />
         </button>

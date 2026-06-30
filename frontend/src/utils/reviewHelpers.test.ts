@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getStepLabel,
+  getLlmStatusLabel,
   normalizeSeverity,
   orderIssuesBySeverity,
   summarizeTaskStatus,
@@ -32,5 +33,12 @@ describe("review helpers", () => {
     expect(summarizeTaskStatus("queued")).toBe("排队中");
     expect(summarizeTaskStatus("completed")).toBe("已完成");
     expect(summarizeTaskStatus("unknown")).toBe("未知状态");
+  });
+
+  it("summarizes llm mode and connection status", () => {
+    expect(getLlmStatusLabel("mock", "mock")).toBe("Mock 模式");
+    expect(getLlmStatusLabel("api", "not_tested")).toBe("API 已配置");
+    expect(getLlmStatusLabel("api", "connected")).toBe("API 调用成功");
+    expect(getLlmStatusLabel("api", "error")).toBe("API 调用失败");
   });
 });
